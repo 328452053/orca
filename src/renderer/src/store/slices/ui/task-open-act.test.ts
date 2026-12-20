@@ -43,3 +43,25 @@ it('records GitHub for a GitLab detail replayed while GitLab is not installed', 
   })
   expect(consume()).toBe('github')
 })
+
+it.each([
+  [
+    'another view',
+    () => useAppStore.getState().setActiveView('terminal'),
+    () => useAppStore.getState().setActiveView('tasks')
+  ],
+  [
+    'Settings',
+    () => useAppStore.getState().openSettingsPage(),
+    () => useAppStore.getState().closeSettingsPage()
+  ]
+])(
+  'spends an entry left for %s before any list pass, so the return is passive',
+  (_label, leave, back) => {
+    useAppStore.getState().openTaskPage({ taskSource: 'jira' }, { recordTasksInteraction: false })
+    leave()
+    back()
+    expect(useAppStore.getState().activeView).toBe('tasks')
+    expect(consume()).toBeNull()
+  }
+)
